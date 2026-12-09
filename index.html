@@ -82,6 +82,7 @@
   .tw table{border-collapse:collapse;font-size:.8rem;min-width:100%}
   .tw th{position:sticky;top:0;background:#243044;color:var(--purple);text-align:left;padding:6px 8px;font-size:.72rem;text-transform:uppercase}
   .tw td{padding:6px 8px;border-bottom:1px solid #374151;vertical-align:top}
+  .tw table[class] tbody tr:first-child td{background:none;font-weight:400}
   table.t9{min-width:900px} table.tr{min-width:640px} table.tc{min-width:620px}
   .nv{display:inline-block;min-width:22px;text-align:center;margin:0 2px 2px 0;border-radius:6px;padding:1px 5px;font-weight:800;background:var(--input);color:var(--orange)}
   .aviso{color:var(--muted);font-size:.85rem}
@@ -106,7 +107,7 @@
 <main id="app"><p class="note">Cargando…</p></main>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.5';$('#ver').textContent=VERSION;
+const VERSION='1.6';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
