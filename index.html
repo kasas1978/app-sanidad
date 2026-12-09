@@ -106,7 +106,7 @@
 <main id="app"><p class="note">Cargando…</p></main>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.1';$('#ver').textContent=VERSION;
+const VERSION='1.2';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
