@@ -106,7 +106,7 @@
 <main id="app"><p class="note">Cargando…</p></main>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.3';$('#ver').textContent=VERSION;
+const VERSION='1.4';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -136,17 +136,12 @@ function home(){
    '<section class="card"><div class="title">Urgencias 24 horas</div>'+
    '<a class="btn big" href="tel:900322237">📞 900 322 237</a>'+
    '<div class="note">Centro coordinador de urgencias y emergencias: médico y enfermería a domicilio, ambulancias y UVI. Gratuito, ISFAS y MUGEJU.</div></section>'+provCard()+
-   '<section class="card"><label for="q0">Buscar médico, centro o calle</label>'+
-   '<input id="q0" type="search" inputmode="search" enterkeyhint="search" placeholder="Ej.: pediatría, Recoletas, Zorrilla…" autocomplete="off">'+
-   '<div class="row"><button class="btn on" type="button" id="go">Buscar</button></div></section>'+
    '<button class="sec" type="button" data-go="#/buscar"><b>Médicos y centros</b><span>Buscador con todas las fichas del cuadro médico</span></button>'+
    '<button class="sec" type="button" data-go="#/indice"><b>Índice de médicos y de materias</b><span>Listado alfabético del PDF con las páginas</span></button>'+
    D.sec.map(s=>'<button class="sec" type="button" data-go="#/s/'+s.id+'"><b>'+esc(s.t)+'</b><span>'+esc(s.d)+'</span></button>').join('')+
    aviso();
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
-  const go=()=>{const v=$('#q0').value.trim();location.hash='#/buscar'+(v?'/'+encodeURIComponent(v):'')};
   $('#pvs').onchange=e=>cargar(e.target.value);
-  $('#go').onclick=go;$('#q0').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 function back(title){return '<div class="back"><button class="btn" type="button" id="bk" aria-label="Volver al inicio">←</button><h2>'+esc(title)+'</h2></div>'}
 function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{location.hash='#/'}}
