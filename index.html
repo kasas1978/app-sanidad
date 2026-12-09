@@ -102,11 +102,11 @@
 </head>
 <body>
 <div id="upd" hidden role="status"><span id="updt">Hay una versión nueva</span><button id="updb" type="button">Actualizar</button></div>
-<header><h1>CUADRO MÉDICO</h1><p>ADESLAS ISFAS · VALLADOLID · v<span id="ver"></span></p></header>
+<header><h1>CUADRO MÉDICO</h1><p>ADESLAS ISFAS · <span id="pn">…</span> · v<span id="ver"></span></p></header>
 <main id="app"><p class="note">Cargando…</p></main>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.2';$('#ver').textContent=VERSION;
+const VERSION='1.3';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -117,26 +117,35 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-let D=null;const app=$('#app');
+let D=null,PL=[],P=null;const app=$('#app');
 const PAGE_SEC={};
 function tel(t){return '<a class="btn tel" href="tel:'+esc(t)+'">📞 '+esc(t.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/,'$1 $2 $3 $4'))+'</a>'}
 function hl(text,q){return q?esc(text):esc(text)}
 
 /* ---------- INICIO ---------- */
+function provCard(){
+  return '<section class="card"><label for="pvs">Provincia</label><select id="pvs">'+PL.map(p=>'<option value="'+esc(p.id)+'"'+(P&&p.id===P.id?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select>'+
+   '<div class="note">'+esc(P.ed)+'. Se irán añadiendo más provincias.</div></section>';
+}
+function aviso(){
+  return '<section class="card"><div class="title">Aviso importante</div><div class="note">Aplicación <b>no oficial</b> y gratuita, hecha a partir del '+esc(P.ed)+' de Adeslas para ISFAS ('+esc(P.n)+'). Puede contener errores o haber cambiado desde su edición. '+
+   'Antes de acudir o pedir una autorización, confirma los datos con Adeslas en <a class="tl" href="tel:900505040">900 50 50 40</a> o en <a href="https://www.segurcaixaadeslas.es" target="_blank" rel="noopener">segurcaixaadeslas.es</a>. En una urgencia llama al <a class="tl" href="tel:900322237">900 322 237</a>. La app no recoge ni guarda datos personales.</div></section>';
+}
 function home(){
   app.innerHTML=
    '<section class="card"><div class="title">Urgencias 24 horas</div>'+
    '<a class="btn big" href="tel:900322237">📞 900 322 237</a>'+
-   '<div class="note">Centro coordinador de urgencias y emergencias: médico y enfermería a domicilio, ambulancias y UVI. Gratuito, ISFAS y MUGEJU.</div></section>'+
+   '<div class="note">Centro coordinador de urgencias y emergencias: médico y enfermería a domicilio, ambulancias y UVI. Gratuito, ISFAS y MUGEJU.</div></section>'+provCard()+
    '<section class="card"><label for="q0">Buscar médico, centro o calle</label>'+
    '<input id="q0" type="search" inputmode="search" enterkeyhint="search" placeholder="Ej.: pediatría, Recoletas, Zorrilla…" autocomplete="off">'+
    '<div class="row"><button class="btn on" type="button" id="go">Buscar</button></div></section>'+
-   '<button class="sec" type="button" data-go="#/buscar"><b>Médicos y centros</b><span>Buscador con todas las fichas del cuadro médico (capital y provincia)</span></button>'+
+   '<button class="sec" type="button" data-go="#/buscar"><b>Médicos y centros</b><span>Buscador con todas las fichas del cuadro médico</span></button>'+
    '<button class="sec" type="button" data-go="#/indice"><b>Índice de médicos y de materias</b><span>Listado alfabético del PDF con las páginas</span></button>'+
    D.sec.map(s=>'<button class="sec" type="button" data-go="#/s/'+s.id+'"><b>'+esc(s.t)+'</b><span>'+esc(s.d)+'</span></button>').join('')+
-   '<div class="note">Datos del «Catálogo de Servicios Valladolid» (ISFAS/MUGEJU). Comprueba siempre con Adeslas: 900 50 50 40.</div>';
+   aviso();
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
   const go=()=>{const v=$('#q0').value.trim();location.hash='#/buscar'+(v?'/'+encodeURIComponent(v):'')};
+  $('#pvs').onchange=e=>cargar(e.target.value);
   $('#go').onclick=go;$('#q0').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 function back(title){return '<div class="back"><button class="btn" type="button" id="bk" aria-label="Volver al inicio">←</button><h2>'+esc(title)+'</h2></div>'}
@@ -147,7 +156,7 @@ function pageSec(pg){for(const s of D.sec)if(s.p.some(p=>p[0]===pg))return s.id;
 function entCard(e){
   let esp='';
   esp=e.s||e.k||'';
-  const city=e.z==='Valladolid capital'?'Valladolid':e.z+', Valladolid';
+  const city=(e.cp?e.cp+' ':'')+e.z.replace(/ capital$/,'');
   const sid=pageSec(e.pg);
   let h='<article class="card e"><div class="head"><span class="title">'+esc(esp||'Servicio')+'</span><span class="pts">pág. '+esc(e.pg||'–')+'</span></div>';
   h+='<div class="tags"><span class="tag">'+esc(e.z)+'</span>'+(e.cp?'<span class="tag">'+esc(e.cp)+'</span>':'')+(e.k&&e.k!=='Médicos'?'<span class="tag p">'+esc(e.k)+'</span>':'')+'</div>';
@@ -242,7 +251,15 @@ function route(){
   else home();
 }
 addEventListener('hashchange',route);
-fetch('datos.json').then(r=>r.json()).then(d=>{D=d;route()}).catch(()=>{app.innerHTML='<section class="card"><div class="title">Sin datos</div><div class="note">No se han podido cargar los datos. Abre la app con conexión una vez.</div><a class="btn big" href="tel:900322237">📞 900 322 237</a></section>'});
+const FAIL=()=>{app.innerHTML='<section class="card"><div class="title">Sin datos</div><div class="note">No se han podido cargar los datos. Abre la app con conexión una vez.</div><a class="btn big" href="tel:900322237">📞 900 322 237</a></section>'};
+async function cargar(id){
+  const p=PL.find(x=>x.id===id)||PL[0];
+  try{D=await(await fetch(p.f)).json()}catch(e){FAIL();return}
+  P=p;try{localStorage.setItem('prov',p.id)}catch(e){}
+  $('#pn').textContent=p.n.toUpperCase();document.title='Cuadro médico Adeslas ISFAS '+p.n;
+  if(location.hash&&location.hash!=='#/'){location.hash='#/'}else route();
+}
+fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=localStorage.getItem('prov')}catch(e){}cargar(id||PL[0].id)}).catch(FAIL);
 </script>
 </body>
 </html>
