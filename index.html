@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CUADRO MÉDICO ADESLAS</title>
+<meta name="theme-color" content="#7e22ce">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adeslas VLL">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--bg:#111827;--card:#1f2937;--input:#2d3748;--orange:#f97316;--purple:#a78bfa;
+    --text:#f9fafb;--muted:#9ca3af;--red:#ef4444;--green:#22c55e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--orange)}
+  header{background:linear-gradient(90deg,#7e22ce,#f97316);text-align:center;
+    padding:calc(env(safe-area-inset-top) + 24px) 16px 20px}
+  header h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.08em}
+  header p{margin:6px 0 0;font-weight:700;letter-spacing:.06em;opacity:.95;font-size:.8rem}
+  main{max-width:520px;margin:0 auto;padding:18px 14px calc(40px + env(safe-area-inset-bottom))}
+  .card{background:var(--card);border-left:5px solid var(--orange);border-radius:14px;
+    padding:16px 16px 18px;margin-bottom:16px}
+  label,.title{display:block;color:var(--purple);font-weight:800;text-transform:uppercase;
+    letter-spacing:.04em;font-size:.9rem;margin:0 0 8px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .head .title{margin:0}
+  .pts{background:var(--orange);color:#fff;font-weight:900;border-radius:8px;padding:4px 10px;white-space:nowrap;font-size:.9rem}
+  select,input{width:100%;background:var(--input);color:var(--text);border:0;border-radius:10px;
+    font-size:1rem;padding:13px 14px;font-family:inherit;outline:none;min-height:48px}
+  input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.btn:focus-visible{box-shadow:0 0 0 2px var(--orange);outline:none}
+  input::placeholder{color:var(--muted)}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .row>*{flex:1;min-width:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:10px;padding:10px 14px;
+    font-size:1rem;font-weight:800;font-family:inherit;cursor:pointer;background:var(--input);color:var(--text);
+    border:1px solid #4b5563;text-decoration:none}
+  .btn:active,.btn.on{background:var(--orange);border-color:var(--orange)}
+  .btn.tel{background:var(--green);border-color:var(--green);color:#052e16}
+  .btn.big{width:100%;font-size:1.5rem;min-height:60px;background:var(--red);border-color:var(--red);color:#fff;letter-spacing:.04em}
+  .note{font-size:.85rem;color:var(--muted);margin-top:10px;line-height:1.4}
+  .sec{display:block;width:100%;text-align:left;margin-bottom:12px;background:var(--card);border:0;border-left:5px solid var(--orange);
+    border-radius:14px;padding:14px 16px;color:var(--text);font-family:inherit;cursor:pointer;min-height:56px}
+  .sec b{display:block;color:var(--purple);text-transform:uppercase;letter-spacing:.03em;font-size:.95rem}
+  .sec span{display:block;color:var(--muted);font-size:.85rem;margin-top:3px}
+  .back{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0 12px;margin:-4px 0 6px}
+  .back .btn{min-height:44px;padding:8px 14px}
+  .back h2{margin:0;font-size:1rem;color:var(--purple);text-transform:uppercase;letter-spacing:.04em;font-weight:800;flex:1;line-height:1.2}
+  .e .cen{font-weight:800;margin-bottom:6px}
+  .e ul{margin:0 0 8px;padding-left:20px}
+  .e li{margin:2px 0}
+  .e .dir{margin:6px 0 10px;color:var(--text)}
+  .e .dir a{color:var(--text)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .tag{font-size:.78rem;font-weight:800;border-radius:6px;padding:3px 8px;background:var(--input);color:var(--muted)}
+  .tags .tag.p{color:var(--orange)}
+  .tels{display:flex;flex-wrap:wrap;gap:8px}
+  .mini{font-size:.85rem;color:var(--muted);margin-top:8px}
+  .mini a{color:var(--purple);font-weight:700}
+  article.pg{background:var(--card);border-left:5px solid var(--purple);border-radius:14px;padding:14px 14px 16px;margin-bottom:14px;overflow-wrap:anywhere}
+  article.pg>h4{margin:0 0 10px;color:var(--purple);text-transform:uppercase;font-size:.8rem;letter-spacing:.05em}
+  article.pg h2,article.pg h3,article.pg h4.h,article.pg h5{color:var(--orange);margin:12px 0 6px;font-size:1.05rem}
+  article.pg p{margin:6px 0;line-height:1.5;font-size:.95rem}
+  article.pg ul{padding-left:20px;margin:6px 0}
+  article.pg li{margin:3px 0;line-height:1.45;font-size:.95rem}
+  a.tl{color:#86efac;font-weight:700;white-space:nowrap}
+  .tw{overflow-x:auto;margin:8px -4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;font-size:.82rem;min-width:100%}
+  td{border:1px solid #374151;padding:6px 8px;vertical-align:top;min-width:90px}
+  tr:first-child td{background:#2d3748;font-weight:700}
+  .col{background:#18212f;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.88rem;line-height:1.5}
+  .colh{color:var(--purple);font-weight:800;font-size:.75rem;text-transform:uppercase;margin-bottom:6px}
+  .aviso{color:var(--muted);font-size:.85rem}
+  .hid{display:none!important}
+  mark{background:var(--orange);color:#fff;border-radius:3px;padding:0 2px}
+  .idx{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere;padding:10px 0;border-bottom:1px solid #374151;font-size:.95rem}
+  .idx span:first-child{min-width:0}
+  article.pg{scroll-margin-top:70px}
+  .idx span:last-child{color:var(--orange);font-weight:800;white-space:nowrap}
+  .tabs{display:flex;gap:10px;margin-bottom:12px}
+  .tabs .btn{flex:1}
+  #upd{position:fixed;top:0;left:0;right:0;z-index:9;background:var(--orange);color:#fff;font-weight:800;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  #upd[hidden]{display:none}
+  #upd button{background:#fff;color:#7e22ce;border:0;border-radius:8px;padding:8px 14px;min-height:40px;font-weight:900;font-family:inherit}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="upd" hidden role="status"><span id="updt">Hay una versión nueva</span><button id="updb" type="button">Actualizar</button></div>
+<header><h1>CUADRO MÉDICO</h1><p>ADESLAS ISFAS · VALLADOLID · v<span id="ver"></span></p></header>
+<main id="app"><p class="note">Cargando…</p></main>
+<script>
+const $=s=>document.querySelector(s);
+const VERSION='1.0';$('#ver').textContent=VERSION;
+async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
+  if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
+$('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
+  await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch(e){}location.reload()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+['focus','pageshow'].forEach(e=>addEventListener(e,chk));setInterval(chk,300000);chk();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let D=null;const app=$('#app');
+const PAGE_SEC={};
+function tel(t){return '<a class="btn tel" href="tel:'+esc(t)+'">📞 '+esc(t.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/,'$1 $2 $3 $4'))+'</a>'}
+function hl(text,q){return q?esc(text):esc(text)}
+
+/* ---------- INICIO ---------- */
+function home(){
+  app.innerHTML=
+   '<section class="card"><div class="title">Urgencias 24 horas</div>'+
+   '<a class="btn big" href="tel:900322237">📞 900 322 237</a>'+
+   '<div class="note">Centro coordinador de urgencias y emergencias: médico y enfermería a domicilio, ambulancias y UVI. Gratuito, ISFAS y MUGEJU.</div></section>'+
+   '<section class="card"><label for="q0">Buscar médico, centro o calle</label>'+
+   '<input id="q0" type="search" inputmode="search" enterkeyhint="search" placeholder="Ej.: pediatría, Recoletas, Zorrilla…" autocomplete="off">'+
+   '<div class="row"><button class="btn on" type="button" id="go">Buscar</button></div></section>'+
+   '<button class="sec" type="button" data-go="#/buscar"><b>Médicos y centros</b><span>Buscador con todas las fichas del cuadro médico (capital y provincia)</span></button>'+
+   '<button class="sec" type="button" data-go="#/indice"><b>Índice de médicos y de materias</b><span>Listado alfabético del PDF con las páginas</span></button>'+
+   D.sec.map(s=>'<button class="sec" type="button" data-go="#/s/'+s.id+'"><b>'+esc(s.t)+'</b><span>'+esc(s.d)+'</span></button>').join('')+
+   '<div class="note">Datos del «Catálogo de Servicios Valladolid» (ISFAS/MUGEJU). Comprueba siempre con Adeslas: 900 50 50 40.</div>';
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
+  const go=()=>{const v=$('#q0').value.trim();location.hash='#/buscar'+(v?'/'+encodeURIComponent(v):'')};
+  $('#go').onclick=go;$('#q0').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function back(title){return '<div class="back"><button class="btn" type="button" id="bk" aria-label="Volver al inicio">←</button><h2>'+esc(title)+'</h2></div>'}
+function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{location.hash='#/'}}
+
+/* ---------- BUSCADOR ---------- */
+function pageSec(pg){for(const s of D.sec)if(s.p.some(p=>p[0]===pg))return s.id;return 'cuadro'}
+function entCard(e){
+  let esp='';
+  if(e.s)esp=e.s;else if(e.p&&e.p.length)esp='Posible: '+e.p.join(' · ');else esp=e.idx?'Índice de médicos':'';
+  const city=e.z==='Valladolid capital'?'Valladolid':e.z+', Valladolid';
+  const sid=pageSec(e.pg);
+  let h='<article class="card e"><div class="head"><span class="title">'+esc(esp||'Servicio')+'</span><span class="pts">pág. '+esc(e.pg||'–')+'</span></div>';
+  h+='<div class="tags"><span class="tag">'+esc(e.z)+'</span>'+(e.cp?'<span class="tag">'+esc(e.cp)+'</span>':'')+((!e.s&&e.p&&e.p.length)?'<span class="tag p">especialidad no separada en el PDF</span>':'')+'</div>';
+  if(e.c)h+='<div class="cen">'+esc(e.c)+'</div>';
+  if(e.m.length)h+='<ul>'+e.m.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>';
+  if(e.d)h+='<div class="dir"><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.d.replace(/\s+(PLT|PTA|PJ)\b.*$/,'')+', '+city)+'" target="_blank" rel="noopener">📍 '+esc(e.d)+'</a></div>';
+  if(e.t.length)h+='<div class="tels">'+e.t.map(tel).join('')+'</div>';
+  if(e.n.length)h+='<div class="note">'+e.n.map(esc).join('<br>')+'</div>';
+  h+='<div class="mini"><a href="#/s/'+sid+'/pg-'+e.pg+'">Ver la página '+esc(e.pg)+' del PDF</a></div></article>';
+  return h;
+}
+function buscar(q0){
+  const zonas=[...new Set(D.ents.map(e=>e.z))];
+  const esps=[...new Set(D.ents.flatMap(e=>[e.s].concat(e.p||[])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  app.innerHTML=back('Médicos y centros')+
+   '<section class="card"><label for="q">Buscar</label><input id="q" type="search" inputmode="search" placeholder="Nombre, centro, calle o teléfono" autocomplete="off">'+
+   '<div class="row"><div><label for="z" style="margin-top:12px">Zona</label><select id="z"><option value="">Todas</option>'+zonas.map(z=>'<option>'+esc(z)+'</option>').join('')+'</select></div></div>'+
+   '<div class="row"><div><label for="s" style="margin-top:4px">Especialidad / servicio</label><select id="s"><option value="">Todas</option>'+esps.map(z=>'<option>'+esc(z)+'</option>').join('')+'</select></div></div>'+
+   '<div class="note" id="cnt"></div></section><div id="res"></div>';
+  bindBack();$('#q').value=q0||'';
+  let lim=40;
+  const run=()=>{
+    const q=norm($('#q').value.trim()).split(/\s+/).filter(Boolean),z=$('#z').value,s=$('#s').value;
+    const r=D.ents.filter(e=>{
+      if(z&&e.z!==z)return false;
+      if(s&&!(e.s===s||(e.p&&e.p.includes(s))))return false;
+      if(!q.length)return true;
+      const t=e._t||(e._t=norm([e.s,(e.p||[]).join(' '),e.c,e.m.join(' '),e.d,e.t.join(' '),e.z,e.n.join(' ')].join(' ')));
+      return q.every(w=>t.includes(w));
+    });
+    $('#cnt').textContent=r.length+' resultado'+(r.length===1?'':'s')+' de '+D.ents.length;
+    $('#res').innerHTML=r.slice(0,lim).map(entCard).join('')+(r.length>lim?'<button class="btn" type="button" id="more" style="width:100%">Ver más ('+(r.length-lim)+')</button>':'')+(r.length?'':'<p class="note">Sin resultados. Prueba con menos palabras o consulta el índice de médicos.</p>');
+    const m=$('#more');if(m)m.onclick=()=>{lim+=40;run()};
+  };
+  ['input','change'].forEach(ev=>{$('#q').addEventListener(ev,()=>{lim=40;run()});$('#z').addEventListener(ev,()=>{lim=40;run()});$('#s').addEventListener(ev,()=>{lim=40;run()})});
+  run();
+}
+
+/* ---------- ÍNDICES ---------- */
+function indice(){
+  app.innerHTML=back('Índices')+
+   '<div class="tabs"><button class="btn on" type="button" id="t1">Médicos y centros</button><button class="btn" type="button" id="t2">Materias</button></div>'+
+   '<section class="card"><label for="qi">Filtrar</label><input id="qi" type="search" placeholder="Escribe para filtrar" autocomplete="off"></section><div id="li"></div>';
+  bindBack();
+  let cur=D.index;
+  const draw=()=>{const q=norm($('#qi').value.trim());
+    $('#li').innerHTML='<section class="card">'+cur.filter(x=>!q||norm(x[0]).includes(q)).map(x=>'<div class="idx"><span>'+esc(x[0])+'</span><span>pág. '+esc(x[1])+'</span></div>').join('')+'</section>'};
+  $('#qi').oninput=draw;
+  $('#t1').onclick=()=>{cur=D.index;$('#t1').classList.add('on');$('#t2').classList.remove('on');draw()};
+  $('#t2').onclick=()=>{cur=D.mat;$('#t2').classList.add('on');$('#t1').classList.remove('on');draw()};
+  draw();
+}
+
+/* ---------- SECCIONES ---------- */
+function seccion(id,anchor){
+  const s=D.sec.find(x=>x.id===id);if(!s){home();return}
+  let h=back(s.t);
+  h+='<section class="card"><label for="qs">Buscar en esta sección</label><input id="qs" type="search" placeholder="Escribe para filtrar" autocomplete="off">';
+  if(id==='nacional'){
+    h+='<label for="pv" style="margin-top:12px">Ir a provincia</label><select id="pv"><option value="">Elegir…</option>'+Object.entries(D.prov).map(([k,v])=>'<option value="'+v+'">'+esc(k)+'</option>').join('')+'</select>';
+  }
+  h+='<div class="note" id="sc"></div></section><div id="body">'+s.p.map(p=>'<article class="pg" id="pg-'+p[0]+'"><h4>Página '+p[0]+' del PDF</h4>'+p[1]+'</article>').join('')+'</div>';
+  app.innerHTML=h;bindBack();
+  const arts=[...app.querySelectorAll('article.pg')];
+  const blocks=a=>[...a.querySelectorAll('tr,li,p,.col')];
+  $('#qs').addEventListener('input',()=>{
+    const q=norm($('#qs').value.trim()).split(/\s+/).filter(Boolean);let n=0;
+    arts.forEach(a=>{
+      if(!q.length){a.classList.remove('hid');blocks(a).forEach(b=>b.classList.remove('hid'));return}
+      const bl=blocks(a);let any=false;
+      const hasRows=a.querySelector('tr');
+      bl.forEach(b=>{const hit=q.every(w=>norm(b.textContent).includes(w));
+        if(b.tagName==='TR'||b.tagName==='LI'||(!hasRows&&b.tagName==='P'))b.classList.toggle('hid',!hit);
+        if(hit)any=true});
+      const whole=q.every(w=>norm(a.textContent).includes(w));
+      a.classList.toggle('hid',!whole);if(whole)n++;
+    });
+    $('#sc').textContent=q.length?n+' página'+(n===1?'':'s')+' con coincidencias':'';
+  });
+  const pv=$('#pv');if(pv)pv.onchange=()=>{if(pv.value){const el=document.getElementById('pg-'+pv.value);if(el)el.scrollIntoView({behavior:'auto',block:'start'})}};
+  if(anchor){setTimeout(()=>{const el=document.getElementById(anchor);if(el){el.scrollIntoView({block:'start'})}},30)}
+}
+
+/* ---------- RUTAS ---------- */
+function route(){
+  if(!D)return;
+  const h=location.hash.replace(/^#\/?/,'').split('/');
+  window.scrollTo(0,0);
+  if(h[0]==='buscar')buscar(h[1]?decodeURIComponent(h[1]):'');
+  else if(h[0]==='indice')indice();
+  else if(h[0]==='s'&&h[1])seccion(h[1],h[2]);
+  else home();
+}
+addEventListener('hashchange',route);
+fetch('datos.json').then(r=>r.json()).then(d=>{D=d;route()}).catch(()=>{app.innerHTML='<section class="card"><div class="title">Sin datos</div><div class="note">No se han podido cargar los datos. Abre la app con conexión una vez.</div><a class="btn big" href="tel:900322237">📞 900 322 237</a></section>'});
+</script>
+</body>
+</html>
