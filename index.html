@@ -74,6 +74,16 @@
   tr:first-child td{background:#2d3748;font-weight:700}
   .col{background:#18212f;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.88rem;line-height:1.5}
   .colh{color:var(--purple);font-weight:800;font-size:.75rem;text-transform:uppercase;margin-bottom:6px}
+  .flow{font-size:.9rem;line-height:1.45}
+  .flow .fh{color:var(--purple);font-weight:800;font-size:1rem;margin:14px 0 4px;overflow-wrap:anywhere}
+  .flow .fb{font-weight:700;overflow-wrap:anywhere}
+  .flow .fl{color:var(--muted);overflow-wrap:anywhere}
+  .flow .gp{margin-top:10px}
+  .tw table{border-collapse:collapse;font-size:.8rem;min-width:100%}
+  .tw th{position:sticky;top:0;background:#243044;color:var(--purple);text-align:left;padding:6px 8px;font-size:.72rem;text-transform:uppercase}
+  .tw td{padding:6px 8px;border-bottom:1px solid #374151;vertical-align:top}
+  table.t9{min-width:900px} table.tr{min-width:640px} table.tc{min-width:620px}
+  .nv{display:inline-block;min-width:22px;text-align:center;margin:0 2px 2px 0;border-radius:6px;padding:1px 5px;font-weight:800;background:var(--input);color:var(--orange)}
   .aviso{color:var(--muted);font-size:.85rem}
   .hid{display:none!important}
   mark{background:var(--orange);color:#fff;border-radius:3px;padding:0 2px}
@@ -96,7 +106,7 @@
 <main id="app"><p class="note">Cargando…</p></main>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.0';$('#ver').textContent=VERSION;
+const VERSION='1.1';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -136,11 +146,11 @@ function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{location.hash='#/'}}
 function pageSec(pg){for(const s of D.sec)if(s.p.some(p=>p[0]===pg))return s.id;return 'cuadro'}
 function entCard(e){
   let esp='';
-  if(e.s)esp=e.s;else if(e.p&&e.p.length)esp='Posible: '+e.p.join(' · ');else esp=e.idx?'Índice de médicos':'';
+  esp=e.s||e.k||'';
   const city=e.z==='Valladolid capital'?'Valladolid':e.z+', Valladolid';
   const sid=pageSec(e.pg);
   let h='<article class="card e"><div class="head"><span class="title">'+esc(esp||'Servicio')+'</span><span class="pts">pág. '+esc(e.pg||'–')+'</span></div>';
-  h+='<div class="tags"><span class="tag">'+esc(e.z)+'</span>'+(e.cp?'<span class="tag">'+esc(e.cp)+'</span>':'')+((!e.s&&e.p&&e.p.length)?'<span class="tag p">especialidad no separada en el PDF</span>':'')+'</div>';
+  h+='<div class="tags"><span class="tag">'+esc(e.z)+'</span>'+(e.cp?'<span class="tag">'+esc(e.cp)+'</span>':'')+(e.k&&e.k!=='Médicos'?'<span class="tag p">'+esc(e.k)+'</span>':'')+'</div>';
   if(e.c)h+='<div class="cen">'+esc(e.c)+'</div>';
   if(e.m.length)h+='<ul>'+e.m.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>';
   if(e.d)h+='<div class="dir"><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.d.replace(/\s+(PLT|PTA|PJ)\b.*$/,'')+', '+city)+'" target="_blank" rel="noopener">📍 '+esc(e.d)+'</a></div>';
@@ -202,7 +212,7 @@ function seccion(id,anchor){
   h+='<div class="note" id="sc"></div></section><div id="body">'+s.p.map(p=>'<article class="pg" id="pg-'+p[0]+'"><h4>Página '+p[0]+' del PDF</h4>'+p[1]+'</article>').join('')+'</div>';
   app.innerHTML=h;bindBack();
   const arts=[...app.querySelectorAll('article.pg')];
-  const blocks=a=>[...a.querySelectorAll('tr,li,p,.col')];
+  const blocks=a=>[...a.querySelectorAll('tbody tr,li,p,.col,.flow>div')];
   $('#qs').addEventListener('input',()=>{
     const q=norm($('#qs').value.trim()).split(/\s+/).filter(Boolean);let n=0;
     arts.forEach(a=>{
@@ -210,7 +220,7 @@ function seccion(id,anchor){
       const bl=blocks(a);let any=false;
       const hasRows=a.querySelector('tr');
       bl.forEach(b=>{const hit=q.every(w=>norm(b.textContent).includes(w));
-        if(b.tagName==='TR'||b.tagName==='LI'||(!hasRows&&b.tagName==='P'))b.classList.toggle('hid',!hit);
+        if(b.tagName==='TR'||b.tagName==='LI'||b.parentNode.classList.contains('flow')||(!hasRows&&b.tagName==='P'))b.classList.toggle('hid',!hit);
         if(hit)any=true});
       const whole=q.every(w=>norm(a.textContent).includes(w));
       a.classList.toggle('hid',!whole);if(whole)n++;
