@@ -110,7 +110,7 @@
 <main id="app"><p class="note">Cargando…</p></main>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.7';$('#ver').textContent=VERSION;
+const VERSION='1.8';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -260,6 +260,62 @@ async function cargar(id){
   if(location.hash&&location.hash!=='#/'){location.hash='#/'}else route();
 }
 fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=localStorage.getItem('prov')}catch(e){}cargar(id||PL[0].id)}).catch(FAIL);
+</script>
+<script>
+/* Aviso al salir: el botón «atrás» del móvil navega dentro de la app y, en la primera página, pregunta antes de cerrar. */
+(function(){
+  if(window.__xg)return;window.__xg=1;
+  var ok=false,salir=false,caja=null,ant=null;
+  function el(t,css,txt){var e=document.createElement(t);e.style.cssText=css;if(txt)e.textContent=txt;return e}
+  function crear(){
+    caja=el('div','position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;font-family:inherit');
+    caja.setAttribute('role','dialog');caja.setAttribute('aria-modal','true');caja.setAttribute('aria-labelledby','xg-t');
+    var c=el('div','background:#1b1330;color:#fff;border-radius:16px;max-width:340px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center');
+    var t=el('div','font-size:18px;font-weight:700;margin-bottom:8px','¿Salir de la aplicación?');t.id='xg-t';
+    var p=el('div','font-size:15px;line-height:1.4;opacity:.9;margin-bottom:18px','Estás en la primera página. Si sales, se cerrará la app.');
+    var b=el('div','display:flex;gap:10px');
+    var q=el('button','flex:1;min-height:48px;border:0;border-radius:12px;background:#f97316;color:#1b1330;font:inherit;font-weight:700;font-size:16px;cursor:pointer','Quedarme');
+    var s=el('button','flex:1;min-height:48px;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer','Salir');
+    q.type=s.type='button';q.onclick=quedar;s.onclick=irse;
+    caja.onclick=function(e){if(e.target===caja)quedar()};
+    caja.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();quedar()}});
+    b.appendChild(q);b.appendChild(s);c.appendChild(t);c.appendChild(p);c.appendChild(b);caja.appendChild(c);
+    document.body.appendChild(caja);caja._q=q;
+  }
+  function abierta(){return caja&&caja.style.display==='flex'}
+  function preguntar(){
+    if(!caja)crear();
+    ant=document.activeElement;caja.style.display='flex';caja._q.focus();
+  }
+  function cerrar(){if(caja)caja.style.display='none';if(ant&&ant.focus){try{ant.focus()}catch(e){}}}
+  function quedar(){cerrar();history.forward()}
+  function irse(){
+    cerrar();salir=true;history.back();
+    setTimeout(function(){ /* si seguimos aquí, el navegador no deja salir: se intenta cerrar y se vuelve a proteger */
+      try{window.close()}catch(e){}
+      salir=false;history.pushState(Object.assign({},history.state,{xBase:0,xTop:1}),'');
+    },700);
+  }
+  window.addEventListener('popstate',function(e){
+    var s=e.state;
+    if(s&&s.xBase){
+      e.stopImmediatePropagation();
+      if(salir){history.back();return}
+      preguntar();
+    }else if(abierta())cerrar();
+  },true);
+  function instalar(){
+    if(ok)return;ok=true;
+    ['click','touchend','pointerup','keydown'].forEach(function(n){removeEventListener(n,instalar,true)});
+    var s=history.state||{};
+    if(s.xTop||s.xBase)return;
+    /* La página actual pasa a ser la «primera»; encima se añade una copia, que es donde se queda la persona. */
+    history.replaceState(Object.assign({},s,{xBase:1}),'');
+    history.pushState(Object.assign({},s,{xTop:1}),'');
+  }
+  /* Chrome ignora las entradas de historial creadas sin tocar la pantalla, así que se espera al primer toque. */
+  ['click','touchend','pointerup','keydown'].forEach(function(n){addEventListener(n,instalar,true)});
+})();
 </script>
 </body>
 </html>
