@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/minisearch.min.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CUADRO MÉDICO ADESLAS</title>
@@ -110,7 +111,7 @@
 <main id="app"><p class="note">Cargando…</p></main>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.9';$('#ver').textContent=VERSION;
+const VERSION='1.10';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -121,6 +122,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const tkn=s=>norm(s).split(/\s+/).filter(Boolean),todas=(t,k)=>k.every(w=>t.includes(w));
+function fzy(L,f,q){if(!window.MiniSearch||!tkn(q).length)return[];const ix=new MiniSearch({fields:['t'],processTerm:s=>norm(s)||null});ix.addAll(L.map((x,i)=>({id:i,t:f(x)})));
+const ok=new Set(ix.search(q,{prefix:true,fuzzy:s=>s.length>=5?0.2:false,combineWith:'AND'}).map(h=>h.id));return L.filter((x,i)=>ok.has(i))}
+function bus(L,f,q){const tk=tkn(q);if(!tk.length)return L;const r=L.filter(x=>todas(norm(f(x)),tk));return r.length?r:fzy(L,f,q)}
 let D=null,PL=[],P=null;const app=$('#app');
 const PAGE_SEC={};
 function tel(t){return '<a class="btn tel" href="tel:'+esc(t)+'">📞 '+esc(t.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/,'$1 $2 $3 $4'))+'</a>'}
@@ -179,14 +184,12 @@ function buscar(q0){
   bindBack();$('#q').value=q0||'';
   let lim=40;
   const run=()=>{
-    const q=norm($('#q').value.trim()).split(/\s+/).filter(Boolean),z=$('#z').value,s=$('#s').value;
-    const r=D.ents.filter(e=>{
+    const q=$('#q').value,z=$('#z').value,s=$('#s').value;
+    const r=bus(D.ents.filter(e=>{
       if(z&&e.z!==z)return false;
       if(s&&!(e.s===s||(e.p&&e.p.includes(s))))return false;
-      if(!q.length)return true;
-      const t=e._t||(e._t=norm([e.s,(e.p||[]).join(' '),e.c,e.m.join(' '),e.d,e.t.join(' '),e.z,e.n.join(' ')].join(' ')));
-      return q.every(w=>t.includes(w));
-    });
+      return true;
+    }),e=>e._t||(e._t=norm([e.s,(e.p||[]).join(' '),e.c,e.m.join(' '),e.d,e.t.join(' '),e.z,e.n.join(' ')].join(' '))),q);
     $('#cnt').textContent=r.length+' resultado'+(r.length===1?'':'s')+' de '+D.ents.length;
     $('#res').innerHTML=r.slice(0,lim).map(entCard).join('')+(r.length>lim?'<button class="btn" type="button" id="more" style="width:100%">Ver más ('+(r.length-lim)+')</button>':'')+(r.length?'':'<p class="note">Sin resultados. Prueba con menos palabras o consulta el índice de médicos.</p>');
     const m=$('#more');if(m)m.onclick=()=>{lim+=40;run()};
@@ -202,8 +205,8 @@ function indice(){
    '<section class="card"><label for="qi">Filtrar</label><input id="qi" type="search" placeholder="Escribe para filtrar" autocomplete="off"></section><div id="li"></div>';
   bindBack();
   let cur=D.index;
-  const draw=()=>{const q=norm($('#qi').value).split(/\s+/).filter(Boolean);
-    $('#li').innerHTML='<section class="card">'+cur.filter(x=>{const t=norm(x[0]);return q.every(w=>t.includes(w))}).map(x=>'<div class="idx"><span>'+esc(x[0])+'</span><span>pág. '+esc(x[1])+'</span></div>').join('')+'</section>'};
+  const draw=()=>{const q=$('#qi').value;
+    $('#li').innerHTML='<section class="card">'+bus(cur,x=>x[0],q).map(x=>'<div class="idx"><span>'+esc(x[0])+'</span><span>pág. '+esc(x[1])+'</span></div>').join('')+'</section>'};
   $('#qi').oninput=draw;
   $('#t1').onclick=()=>{cur=D.index;$('#t1').classList.add('on');$('#t2').classList.remove('on');draw()};
   $('#t2').onclick=()=>{cur=D.mat;$('#t2').classList.add('on');$('#t1').classList.remove('on');draw()};
@@ -223,15 +226,16 @@ function seccion(id,anchor){
   const arts=[...app.querySelectorAll('article.pg')];
   const blocks=a=>[...a.querySelectorAll('tbody tr,li,p,.col,.flow>div')];
   $('#qs').addEventListener('input',()=>{
-    const q=norm($('#qs').value.trim()).split(/\s+/).filter(Boolean);let n=0;
+    const q=tkn($('#qs').value);let n=0;
+    const fzS=q.length&&!arts.some(a=>todas(norm(a.textContent),q))?new Set(fzy(arts.flatMap(blocks),b=>b.textContent,$('#qs').value)):null;
     arts.forEach(a=>{
       if(!q.length){a.classList.remove('hid');blocks(a).forEach(b=>b.classList.remove('hid'));return}
       const bl=blocks(a);let any=false;
       const hasRows=a.querySelector('tr');
-      bl.forEach(b=>{const hit=q.every(w=>norm(b.textContent).includes(w));
+      bl.forEach(b=>{const hit=fzS?fzS.has(b):todas(norm(b.textContent),q);
         if(b.tagName==='TR'||b.tagName==='LI'||b.parentNode.classList.contains('flow')||(!hasRows&&b.tagName==='P'))b.classList.toggle('hid',!hit);
         if(hit)any=true});
-      const whole=q.every(w=>norm(a.textContent).includes(w));
+      const whole=fzS?bl.some(b=>fzS.has(b)):todas(norm(a.textContent),q);
       a.classList.toggle('hid',!whole);if(whole)n++;
     });
     $('#sc').textContent=q.length?n+' página'+(n===1?'':'s')+' con coincidencias':'';
