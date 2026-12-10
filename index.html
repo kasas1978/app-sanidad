@@ -262,14 +262,14 @@ async function cargar(id){
 fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=localStorage.getItem('prov')}catch(e){}cargar(id||PL[0].id)}).catch(FAIL);
 </script>
 <script>
-/* Aviso al salir: el botón «atrás» del móvil navega dentro de la app y, en la primera página, pregunta antes de cerrar. */
+/* Aviso al salir: el botón «atrás» del móvil cierra ventanas, navega dentro de la app y, en la primera página, pregunta antes de cerrar. */
 (function(){
   if(window.__xg)return;window.__xg=1;
-  var ok=false,salir=false,caja=null,ant=null;
+  var ok=false,salir=false,caja=null,ant=null,ovEntry=false,tm=0;
   function el(t,css,txt){var e=document.createElement(t);e.style.cssText=css;if(txt)e.textContent=txt;return e}
   function crear(){
     caja=el('div','position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;font-family:inherit');
-    caja.setAttribute('role','dialog');caja.setAttribute('aria-modal','true');caja.setAttribute('aria-labelledby','xg-t');
+    caja.setAttribute('data-xg','1');caja.setAttribute('role','dialog');caja.setAttribute('aria-modal','true');caja.setAttribute('aria-labelledby','xg-t');
     var c=el('div','background:#1b1330;color:#fff;border-radius:16px;max-width:340px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center');
     var t=el('div','font-size:18px;font-weight:700;margin-bottom:8px','¿Salir de la aplicación?');t.id='xg-t';
     var p=el('div','font-size:15px;line-height:1.4;opacity:.9;margin-bottom:18px','Estás en la primera página. Si sales, se cerrará la app.');
@@ -296,6 +296,23 @@ fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=loca
       salir=false;history.pushState(Object.assign({},history.state,{xBase:0,xTop:1}),'');
     },700);
   }
+  /* Ventanas abiertas de la app (buzón, asistente, novedades, «cómo instalar»…). El aviso legal obligatorio no cuenta. */
+  function visible(d){if(d.tagName==='DIALOG')return d.open;return d.getClientRects().length>0&&getComputedStyle(d).visibility!=='hidden'}
+  function abiertas(){return Array.prototype.filter.call(document.querySelectorAll('dialog,[role=dialog]'),function(d){return d.id!=='lgo'&&!d.hasAttribute('data-xg')&&visible(d)})}
+  function cerrarVentana(d){
+    if(d.tagName==='DIALOG'){d.close();return}
+    var b=d.querySelector('.bzaj-x,#chx,#ia-x,[aria-label="Cerrar"],[data-cerrar]')||d.querySelector('button');
+    if(b)b.click();else d.style.display='none';
+  }
+  function sync(){
+    tm=0;if(!ok||salir)return;
+    var hay=abiertas().length>0;
+    if(hay&&!ovEntry){ovEntry=true;history.pushState(Object.assign({},history.state,{xOv:1}),'')}
+    else if(!hay&&ovEntry){ovEntry=false;if(history.state&&history.state.xOv){salto=true;history.back()}}
+  }
+  var salto=false;
+  function pedir(){if(!tm)tm=setTimeout(sync,60)}
+  new MutationObserver(pedir).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open']});
   window.addEventListener('popstate',function(e){
     var s=e.state;
     if(s&&s.xBase){
@@ -303,6 +320,12 @@ fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=loca
       if(salir){history.back();return}
       preguntar();
     }else if(abierta())cerrar();
+    else if(salto){salto=false;e.stopImmediatePropagation()}
+    else if(ovEntry){ /* «atrás» con una ventana abierta: se cierra la ventana y no se cambia de página */
+      ovEntry=false;e.stopImmediatePropagation();abiertas().forEach(cerrarVentana);
+    }else if(s&&s.xOv){ /* entrada de ventana que ya no tiene ventana: se salta */
+      e.stopImmediatePropagation();history.back();
+    }
   },true);
   function instalar(){
     if(ok)return;ok=true;
@@ -312,6 +335,7 @@ fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=loca
     /* La página actual pasa a ser la «primera»; encima se añade una copia, que es donde se queda la persona. */
     history.replaceState(Object.assign({},s,{xBase:1}),'');
     history.pushState(Object.assign({},s,{xTop:1}),'');
+    pedir();
   }
   /* Chrome ignora las entradas de historial creadas sin tocar la pantalla, así que se espera al primer toque. */
   ['click','touchend','pointerup','keydown'].forEach(function(n){addEventListener(n,instalar,true)});
