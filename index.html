@@ -289,12 +289,20 @@ fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=loca
   }
   function cerrar(){if(caja)caja.style.display='none';if(ant&&ant.focus){try{ant.focus()}catch(e){}}}
   function quedar(){cerrar();history.forward()}
+  function aviso(txt){
+    var m=el('div','position:fixed;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:2147483001;background:#f97316;color:#1b1330;font-weight:700;font-size:16px;line-height:1.35;text-align:center;padding:14px 16px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)',txt);
+    m.setAttribute('role','status');document.body.appendChild(m);setTimeout(function(){m.remove()},4500);
+  }
   function irse(){
     cerrar();salir=true;history.back();
-    setTimeout(function(){ /* si seguimos aquí, el navegador no deja salir: se intenta cerrar y se vuelve a proteger */
+    setTimeout(function(){
+      /* Si seguimos aquí, no hay página anterior (app instalada): una web no puede cerrarse sola.
+         Se deja la app sin protección: el siguiente «atrás» del móvil la cierra. */
       try{window.close()}catch(e){}
-      salir=false;history.pushState(Object.assign({},history.state,{xBase:0,xTop:1}),'');
-    },700);
+      salir=false;ok=false;
+      aviso('Pulsa «atrás» otra vez para cerrar la app');
+      ['click','touchend','pointerup','keydown'].forEach(function(n){addEventListener(n,instalar,true)});
+    },500);
   }
   /* Ventanas abiertas de la app (buzón, asistente, novedades, «cómo instalar»…). El aviso legal obligatorio no cuenta. */
   function visible(d){if(d.tagName==='DIALOG')return d.open;return d.getClientRects().length>0&&getComputedStyle(d).visibility!=='hidden'}
@@ -331,7 +339,8 @@ fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=loca
     if(ok)return;ok=true;
     ['click','touchend','pointerup','keydown'].forEach(function(n){removeEventListener(n,instalar,true)});
     var s=history.state||{};
-    if(s.xTop||s.xBase)return;
+    if(s.xTop)return;
+    if(s.xBase){history.pushState(Object.assign({},s,{xBase:0,xTop:1}),'');pedir();return}
     /* La página actual pasa a ser la «primera»; encima se añade una copia, que es donde se queda la persona. */
     history.replaceState(Object.assign({},s,{xBase:1}),'');
     history.pushState(Object.assign({},s,{xTop:1}),'');
