@@ -108,10 +108,10 @@
 <body>
 <div id="upd" hidden role="status"><span id="updt">Hay una versión nueva</span><button id="updb" type="button">Actualizar</button></div>
 <header><h1>CUADRO MÉDICO</h1><p>ADESLAS ISFAS · <span id="pn">…</span> · v<span id="ver"></span></p></header>
-<main id="app"><p class="note">Cargando…</p></main>
+<main id="app"><p class="note">Cargando…</p></main><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.10';$('#ver').textContent=VERSION;
+const VERSION='1.11';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -137,7 +137,7 @@ function provCard(){
    '<div class="note">'+esc(P.ed)+'. Se irán añadiendo más provincias.</div></section>';
 }
 function aviso(){
-  return '<section class="card"><div class="title">Aviso importante</div><div class="note">Aplicación <b>no oficial</b> y gratuita, hecha a partir del '+esc(P.ed)+' de Adeslas para ISFAS ('+esc(P.n)+'). Puede contener errores o haber cambiado desde su edición. '+
+  return '<section class="card"><div class="title">Aviso importante</div><div class="note">Aplicación <b>no oficial</b> y gratuita, hecha a partir del '+esc(P.ed)+' de Adeslas para ISFAS ('+esc(P.n)+'). Puede contener errores o haber cambiado desde su edición. Hecho por yorch. '+
    'Antes de acudir o pedir una autorización, confirma los datos con Adeslas en <a class="tl" href="tel:900505040">900 50 50 40</a> o en <a href="https://www.segurcaixaadeslas.es" target="_blank" rel="noopener">segurcaixaadeslas.es</a>. En una urgencia llama al <a class="tl" href="tel:900322237">900 322 237</a>. La app no recoge ni guarda datos personales.</div></section>';
 }
 function home(){
