@@ -111,7 +111,7 @@
 <main id="app"><p class="note">Cargando…</p></main><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.11';$('#ver').textContent=VERSION;
+const VERSION='1.12';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -126,7 +126,7 @@ const tkn=s=>norm(s).split(/\s+/).filter(Boolean),todas=(t,k)=>k.every(w=>t.incl
 function fzy(L,f,q){if(!window.MiniSearch||!tkn(q).length)return[];const ix=new MiniSearch({fields:['t'],processTerm:s=>norm(s)||null});ix.addAll(L.map((x,i)=>({id:i,t:f(x)})));
 const ok=new Set(ix.search(q,{prefix:true,fuzzy:s=>s.length>=5?0.2:false,combineWith:'AND'}).map(h=>h.id));return L.filter((x,i)=>ok.has(i))}
 function bus(L,f,q){const tk=tkn(q);if(!tk.length)return L;const r=L.filter(x=>todas(norm(f(x)),tk));return r.length?r:fzy(L,f,q)}
-let D=null,PL=[],P=null;const app=$('#app');
+let D=null,PL=[],P=null,CONC=null;const app=$('#app');
 const PAGE_SEC={};
 function tel(t){return '<a class="btn tel" href="tel:'+esc(t)+'">📞 '+esc(t.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/,'$1 $2 $3 $4'))+'</a>'}
 function hl(text,q){return q?esc(text):esc(text)}
@@ -221,7 +221,7 @@ function seccion(id,anchor){
   if(id==='nacional'){
     h+='<label for="pv" style="margin-top:12px">Ir a provincia</label><select id="pv"><option value="">Elegir…</option>'+Object.entries(D.prov).map(([k,v])=>'<option value="'+v+'">'+esc(k)+'</option>').join('')+'</select>';
   }
-  h+='<div class="note" id="sc"></div></section><div id="body">'+s.p.map(p=>'<article class="pg" id="pg-'+p[0]+'"><h4>Página '+p[0]+' del PDF</h4>'+p[1]+'</article>').join('')+'</div>';
+  h+='<div class="note" id="sc"></div></section><div id="body">'+s.p.map(p=>'<article class="pg" id="pg-'+p[0]+'"><h4>'+(p[2]?esc(p[2]):'Página '+p[0]+' del PDF')+'</h4>'+p[1]+'</article>').join('')+'</div>';
   app.innerHTML=h;bindBack();
   const arts=[...app.querySelectorAll('article.pg')];
   const blocks=a=>[...a.querySelectorAll('tbody tr,li,p,.col,.flow>div')];
@@ -259,6 +259,9 @@ const FAIL=()=>{app.innerHTML='<section class="card"><div class="title">Sin dato
 async function cargar(id){
   const p=PL.find(x=>x.id===id)||PL[0];
   try{D=await(await fetch(p.f)).json()}catch(e){FAIL();return}
+  /* Resumen del concierto ISFAS (común a todas las provincias): va justo después de «Servicios de urgencia». */
+  try{if(!CONC)CONC=await(await fetch('concierto.json')).json()}catch(e){}
+  if(CONC&&!D.sec.some(s=>s.id===CONC.id)){const i=D.sec.findIndex(s=>s.id==='urgencias');D.sec.splice(i<0?0:i+1,0,CONC)}
   P=p;try{localStorage.setItem('prov',p.id)}catch(e){}
   $('#pn').textContent=p.n.toUpperCase();document.title='Cuadro médico Adeslas ISFAS '+p.n;
   if(location.hash&&location.hash!=='#/'){location.hash='#/'}else route();
