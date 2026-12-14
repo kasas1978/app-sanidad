@@ -111,7 +111,7 @@
 <main id="app"><p class="note">Cargando…</p></main><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.16';$('#ver').textContent=VERSION;
+const VERSION='1.17';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -133,9 +133,9 @@ function hl(text,q){return q?esc(text):esc(text)}
 
 /* ---------- INICIO ---------- */
 function provCard(){
-  const g={},o=[];PL.forEach(p=>{const c=p.ca||'Otras';if(!g[c]){g[c]=[];o.push(c)}g[c].push(p)});
-  const op=p=>'<option value="'+esc(p.id)+'"'+(P&&p.id===P.id?' selected':'')+'>'+esc(p.n)+'</option>';
-  return '<section class="card"><label for="pvs">Comunidad autónoma y provincia</label><select id="pvs">'+o.map(c=>'<optgroup label="'+esc(c)+'">'+g[c].map(op).join('')+'</optgroup>').join('')+'</select>'+
+  const cas=[...new Set(PL.map(p=>p.ca||'Otras'))],ca=P?(P.ca||'Otras'):cas[0];
+  return '<section class="card"><label for="cas">Comunidad autónoma</label><select id="cas">'+cas.map(c=>'<option'+(c===ca?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'+
+   '<label for="pvs" style="margin-top:12px">Provincia</label><select id="pvs">'+PL.filter(p=>(p.ca||'Otras')===ca).map(p=>'<option value="'+esc(p.id)+'"'+(P&&p.id===P.id?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select>'+
    '<div class="note">'+esc(P.ed)+'. Se irán añadiendo más provincias y comunidades.</div></section>';
 }
 function aviso(){
@@ -153,6 +153,7 @@ function home(){
    D.sec.map(s=>'<button class="sec" type="button" data-go="#/s/'+s.id+'"><b>'+esc(s.t)+'</b><span>'+esc(s.d)+'</span></button>').join('')+
    aviso();
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
+  $('#cas').onchange=e=>{const p=PL.find(x=>(x.ca||'Otras')===e.target.value);if(p)cargar(p.id)};
   $('#pvs').onchange=e=>cargar(e.target.value);
 }
 function back(title){return '<div class="back"><button class="btn" type="button" id="bk" aria-label="Volver al inicio">←</button><h2>'+esc(title)+'</h2></div>'}
