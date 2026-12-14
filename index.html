@@ -111,7 +111,7 @@
 <main id="app"><p class="note">Cargando…</p></main><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.14';$('#ver').textContent=VERSION;
+const VERSION='1.15';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
