@@ -111,7 +111,7 @@
 <main id="app"><p class="note">Cargando…</p></main><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.20';$('#ver').textContent=VERSION;
+const VERSION='1.21';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -144,7 +144,8 @@ function provCard(){
 }
 function aviso(){
   return '<section class="card"><div class="title">Aviso importante</div><div class="note">Aplicación <b>no oficial</b> y gratuita, hecha a partir del '+esc(P.ed)+' de Adeslas para ISFAS ('+esc(P.n)+'). Puede contener errores o haber cambiado desde su edición. Hecho por yorch. '+
-   'Antes de acudir o pedir una autorización, confirma los datos con Adeslas en <a class="tl" href="tel:900505040">900 50 50 40</a> o en <a href="https://www.segurcaixaadeslas.es" target="_blank" rel="noopener">segurcaixaadeslas.es</a>. En una urgencia llama al <a class="tl" href="tel:900322237">900 322 237</a>. La app no recoge ni guarda datos personales.</div></section>';
+   'Antes de acudir o pedir una autorización, confirma los datos con Adeslas en <a class="tl" href="tel:900505040">900 50 50 40</a> o en <a href="https://www.segurcaixaadeslas.es" target="_blank" rel="noopener">segurcaixaadeslas.es</a>. En una urgencia llama al <a class="tl" href="tel:900322237">900 322 237</a>. La app no recoge ni guarda datos personales.</div></section>'+
+   '<section class="card xapp"><div class="title">💬 Grupo de Telegram</div><div class="note">Novedades, dudas y sugerencias de las apps FAS.</div><a class="btn" href="https://t.me/+SZDa3kNqPVoyOGI8" target="_blank" rel="noopener" style="margin-top:10px;width:100%">Unirme al grupo</a></section>';
 }
 function home(){
   app.innerHTML=
