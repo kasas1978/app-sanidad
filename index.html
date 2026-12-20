@@ -115,7 +115,7 @@
 <div id="vis" hidden style="text-align:center;margin:14px 0 8px;opacity:.85;font-size:.85rem;color:var(--muted)"></div><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.25';$('#ver').textContent=VERSION;
+const VERSION='1.26';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -390,7 +390,7 @@ fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=loca
   var D={v:'',i:''};
   try{D.v=ls.getItem('gcVisitas')||'';D.i=ls.getItem('gcInst')||''}catch(e){}
   function pinta(){var a=[];if(D.v)a.push('👁 '+D.v+' visitas');if(D.i)a.push('📲 '+D.i+' instalaciones');p.textContent=a.join(' · ');p.hidden=!a.length}
-  function pide(ruta,k,clave){fetch(B+'counter/'+ruta+'.json').then(function(r){return r.json()}).then(function(j){
+  function pide(ruta,k,clave){fetch(B+'counter/'+ruta+'.json?start=2020-01-01&end='+new Date(Date.now()+864e5).toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(j){
     if(!j||!j.count)return;D[k]=j.count;try{ls.setItem(clave,j.count)}catch(e){}pinta()}).catch(function(){})}
   pinta();pide('%2Fsanidad','v','gcVisitas');pide('instalacion-sanidad','i','gcInst');
 })();
