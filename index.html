@@ -105,23 +105,17 @@
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 <style>.tgx{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:calc(100% - 24px);max-width:520px;min-height:52px;margin:12px auto;padding:10px 18px;border-radius:999px;background:linear-gradient(90deg,#2AABEE,#1C86C6);color:#fff!important;font:800 1.02rem/1.2 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;text-align:center;box-shadow:0 4px 14px rgba(34,158,217,.5);-webkit-tap-highlight-color:transparent}.tgx svg{width:26px;height:26px;flex:none}.tgx:active{transform:scale(.98)}.tgx:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #1C86C6}@media (prefers-reduced-motion:reduce){.tgx{transition:none}}</style>
-<script data-goatcounter="https://kasas1978.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<script>
-/* Contador (GoatCounter, sin cookies ni datos personales): visitas, instalaciones y aperturas como app */
-function gcEv(p,t){var n=0,i=setInterval(function(){if(window.goatcounter&&goatcounter.count){clearInterval(i);goatcounter.count({path:p,title:t,event:true})}else if(++n>40)clearInterval(i)},250)}
-addEventListener('appinstalled',function(){gcEv('instalacion','App instalada')});
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)gcEv('abierta-como-app','Abierta como app instalada');
-</script>
 </head>
 <body>
 <div id="upd" hidden role="status"><span id="updt">Hay una versión nueva</span><button id="updb" type="button">Actualizar</button></div>
 <header><h1>CUADRO MÉDICO</h1><p>ADESLAS ISFAS · <span id="pn">…</span> · v<span id="ver"></span></p></header>
 <a class="tgx" href="https://t.me/+3g32uR4gTRBhN2U0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.9 3.6 2.7 11c-1.3.5-1.3 1.2-.2 1.5l4.9 1.5 1.9 5.8c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8L23 5c.3-1.2-.4-1.7-1.1-1.4zM8.5 13.6l9.8-6.2c.5-.3.9-.1.5.2l-8.1 7.3-.3 3.3-1.9-4.6z"/></svg><span>Únete al grupo de Telegram</span></a>
 
-<main id="app"><p class="note">Cargando…</p></main><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
+<main id="app"><p class="note">Cargando…</p></main>
+<div id="vis" hidden style="text-align:center;margin:14px 0 8px;opacity:.85;font-size:.85rem;color:var(--muted)"></div><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.24';$('#ver').textContent=VERSION;
+const VERSION='1.25';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -370,6 +364,35 @@ fetch('provincias.json').then(r=>r.json()).then(l=>{PL=l;let id=null;try{id=loca
   }
   /* Chrome ignora las entradas de historial creadas sin tocar la pantalla, así que se espera al primer toque. */
   ['click','touchend','pointerup','keydown'].forEach(function(n){addEventListener(n,instalar,true)});
+})();
+</script>
+<script>
+/* Contadores (GoatCounter, sin cookies ni datos personales): visitas e instalaciones, visibles al final. No cuenta los dispositivos del propietario. */
+(function(){
+  var K='noContar',ls=window.localStorage,B='https://kasas1978.goatcounter.com/',off=function(){try{return ls.getItem(K)==='1'}catch(e){return false}};
+  function poner(v){try{v?ls.setItem(K,'1'):ls.removeItem(K)}catch(e){}}
+  var q=location.search;
+  if(/[?&]yo=no\b/.test(q)){poner(false);alert('Este dispositivo vuelve a contar en las estadísticas.')}
+  else if(/[?&]yo\b/.test(q)){poner(true);alert('Este dispositivo ya no cuenta en las estadísticas.')}
+  var v=document.getElementById('ver'),n=0,t;
+  if(v)v.addEventListener('click',function(){
+    clearTimeout(t);t=setTimeout(function(){n=0},1500);
+    if(++n>=5){n=0;var x=!off();poner(x);alert(x?'Este dispositivo ya no cuenta en las estadísticas.':'Este dispositivo vuelve a contar en las estadísticas.')}
+  });
+  if(!off()){
+    new Image().src=B+'count?p=%2Fsanidad&t=Sanidad&rnd='+Date.now();
+    try{if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&!ls.getItem('gcInstalada')){
+      var g=new Image();g.onload=function(){try{ls.setItem('gcInstalada','1')}catch(x){}};
+      g.src=B+'count?p=instalacion-sanidad&t=Sanidad&e=true&rnd='+Date.now();
+    }}catch(x){}
+  }
+  var p=document.getElementById('vis');if(!p)return;
+  var D={v:'',i:''};
+  try{D.v=ls.getItem('gcVisitas')||'';D.i=ls.getItem('gcInst')||''}catch(e){}
+  function pinta(){var a=[];if(D.v)a.push('👁 '+D.v+' visitas');if(D.i)a.push('📲 '+D.i+' instalaciones');p.textContent=a.join(' · ');p.hidden=!a.length}
+  function pide(ruta,k,clave){fetch(B+'counter/'+ruta+'.json').then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.count)return;D[k]=j.count;try{ls.setItem(clave,j.count)}catch(e){}pinta()}).catch(function(){})}
+  pinta();pide('%2Fsanidad','v','gcVisitas');pide('instalacion-sanidad','i','gcInst');
 })();
 </script>
 </body>
