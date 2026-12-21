@@ -11,7 +11,7 @@ hecha a partir de los PDF «Catálogo de Servicios 2026». No oficial, hecha por
 | `index.html` | Toda la app (HTML + CSS + JS en un archivo). Lleva `const VERSION='x.y'`. |
 | `sw.js` | Service worker: red primero y caché de respaldo. Caché `adeslas-vNN`. |
 | `provincias.json` | Lista del selector: `{"id","n","f","ed"}`, p. ej. `{"id":"soria","n":"Soria","f":"datos-soria.json","ed":"Catálogo de Servicios 2026"}`. La primera es la predeterminada. |
-| `datos-<provincia>.json` | Datos de cada provincia (formato abajo). Ya hay: Valladolid, Burgos, Palencia, Salamanca, Segovia y Soria. |
+| `datos-<provincia>.json` | Datos de cada provincia (formato abajo). Ya hay las 9 de Castilla y León y Madrid (Comunidad de Madrid). |
 | `concierto.json` | Resumen del concierto ISFAS, común a todas: la app lo inserta como sección detrás de `urgencias`. |
 | `lib/minisearch.min.js` | Búsqueda tolerante a faltas (solo si no hay coincidencia exacta). |
 | `herramientas/` | Scripts de extracción del PDF (Python + pdfplumber). No los usa la app. |
@@ -67,3 +67,13 @@ Clases HTML de las páginas:
 - Script de «atrás» del móvil al final de `index.html`: pregunta antes de salir. No tocarlo.
 - La app no recoge datos personales. Los teléfonos de urgencias (900 322 237) y de atención al cliente (900 50 50 40) están en la propia app.
 - Si el catálogo tiene una errata evidente, se deja el dato y se explica en `n` (ejemplo en Segovia, Nivel IV).
+
+## Madrid (v1.30, 21/12/2026)
+- PDF de 502 páginas; generador propio: `herramientas/generar_madrid.py` (usa `flow.py` y `girada.py`). Mapa de páginas en su cabecera.
+- 6.074 fichas, `datos-madrid.json` de 3,9 MB (unos 500 KB comprimido). Comprobado: los 5.375 nombres del índice del PDF tienen ficha y página, y todos los teléfonos del cuadro están en alguna ficha.
+- Las páginas de asistencia nacional (I-XLII), la cartera (XLIII-XLVI) y siguientes llevan otra numeración impresa: en `index`/`sumario` se pasa a índice del PDF (+46 o 380 + romano).
+- Nivel IV y cartera vienen **girados**: `girada.tabla(page)` reconstruye la tabla (pdfplumber la da traspuesta y con el texto al revés). La cartera de Madrid no es por niveles sino por hospital (una X por hospital).
+- Urgencias (págs. 19-24): la población se deduce del nombre, la dirección o la tabla de hospitales.
+- Erratas: Hospital San Rafael pág. 86 «91549944» (8 cifras), explicada en `n`.
+- Mutualidades y normas son iguales a las de Valladolid (se copian). Ojo: el PDF de Zamora trae una versión más nueva de «mutualidades» (13/2/15, bilingüe) distinta de la de Valladolid y Madrid.
+- `concierto.json`: los apartados propios de una comunidad van en `<div data-ca="…">…</div><!--ca-->` y la app solo enseña el de la comunidad de la provincia elegida (anexo 8 de Castilla y León y de Madrid).

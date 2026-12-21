@@ -96,7 +96,7 @@
   .idx{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere;padding:10px 0;border-bottom:1px solid #374151;font-size:.95rem}
   .idx span:first-child{min-width:0}
   article.pg{scroll-margin-top:70px}
-  .idx span:last-child{color:var(--orange);font-weight:800;white-space:nowrap}
+  .idx span:last-child{color:var(--orange);font-weight:800;text-align:right;max-width:50%;flex:none}
   .tabs{display:flex;gap:10px;margin-bottom:12px}
   .tabs .btn{flex:1}
   #upd{position:fixed;top:0;left:0;right:0;z-index:9;background:var(--orange);color:#fff;font-weight:800;
@@ -116,7 +116,7 @@
 <div id="vis" hidden style="text-align:center;margin:14px 0 8px;opacity:.85;font-size:.85rem;color:var(--muted)"></div><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.29';$('#ver').textContent=VERSION;
+const VERSION='1.30';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -208,8 +208,9 @@ function buscar(q0){
       if(z&&e.z!==z)return false;
       if(s&&!([e.s].concat(e.p||[]).some(x=>x&&ek(x)===ek(s))))return false;
       return true;
-    }),e=>e._t||(e._t=norm([e.s,(e.p||[]).join(' '),e.c,e.m.join(' '),e.d,e.t.join(' '),e.z,e.n.join(' ')].join(' '))),q);
-    {const g=tkn(q).map(alts);if(g.length)r.sort((x,y)=>{const sc=e=>todasA(norm([e.s].concat(e.p||[]).join(' ')),g)?0:1;return sc(x)-sc(y)})}
+    }),e=>e._t||(e._t=norm([e.s,(e.p||[]).join(' '),e.c,e.m.join(' '),e.d,e.t.join(' '),e.z,e.cp||'',e.n.join(' ')].join(' '))),q);
+    {/* orden: primero las fichas cuya especialidad y zona coinciden con lo escrito; las de urgencias y centros, detrás */
+     const g=tkn(q).map(alts);if(g.length){const sc=e=>{if(e._sc!==undefined&&e._q===q)return e._sc;const es=norm([e.s].concat(e.p||[]).join(' ')),zz=norm(e.z+' '+(e.cp||''));let v=0;g.forEach(a=>{if(a.some(w=>es.includes(w)))v+=2;else if(a.some(w=>zz.includes(w)))v+=1});if(e.k==='Médicos'||e.k==='Pruebas diagnósticas'||e.k==='Tratamientos especiales')v+=.5;e._q=q;return e._sc=v};r.sort((x,y)=>sc(y)-sc(x))}}
     $('#cnt').textContent=r.length+' resultado'+(r.length===1?'':'s')+' de '+D.ents.length;
     $('#res').innerHTML=r.slice(0,lim).map(entCard).join('')+(r.length>lim?'<button class="btn" type="button" id="more" style="width:100%">Ver más ('+(r.length-lim)+')</button>':'')+(r.length?'':'<section class="card"><div class="note"><b>Sin resultados.</b> Prueba con menos palabras o con otro nombre (por ejemplo, la especialidad). Mira también el <a href="#/indice">índice de médicos y materias</a> o llama a Adeslas: <a class="tl" href="tel:900505040">900 50 50 40</a>.</div></section>');
     const m=$('#more');if(m)m.onclick=()=>{lim+=40;run()};
@@ -282,7 +283,9 @@ async function cargar(id,quedar){
   try{D=await(await fetch(p.f)).json()}catch(e){FAIL();return}
   /* Resumen del concierto ISFAS (común a todas las provincias): va justo después de «Servicios de urgencia». */
   try{if(!CONC)CONC=await(await fetch('concierto.json')).json()}catch(e){}
-  if(CONC&&!D.sec.some(s=>s.id===CONC.id)){const i=D.sec.findIndex(s=>s.id==='urgencias');D.sec.splice(i<0?0:i+1,0,CONC)}
+  /* Los apartados del concierto propios de una comunidad van en <div data-ca="…">…</div><!--ca-->: solo se enseña el de la provincia elegida. */
+  if(CONC&&!D.sec.some(s=>s.id===CONC.id)){const ca=p.ca||'',c={...CONC,p:CONC.p.map(x=>{const y=x.slice();y[1]=y[1].replace(/<div data-ca="([^"]*)">([\s\S]*?)<\/div><!--ca-->/g,(m,k,t)=>k===ca?t:'');return y})};
+    const i=D.sec.findIndex(s=>s.id==='urgencias');D.sec.splice(i<0?0:i+1,0,c)}
   P=p;try{localStorage.setItem('prov',p.id)}catch(e){}
   $('#pn').textContent=p.n.toUpperCase();document.title='Cuadro médico Adeslas ISFAS '+p.n;
   if(!quedar&&location.hash&&location.hash!=='#/'){location.hash='#/'}else route();
