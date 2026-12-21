@@ -29,8 +29,9 @@
   label,.title{display:block;color:var(--purple);font-weight:800;text-transform:uppercase;
     letter-spacing:.04em;font-size:.9rem;margin:0 0 8px}
   .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
-  .head .title{margin:0}
-  .pts{background:var(--orange);color:#fff;font-weight:900;border-radius:8px;padding:4px 10px;white-space:nowrap;font-size:.9rem}
+  .head .title{margin:0;min-width:0;overflow-wrap:anywhere}
+  .head .pts{flex:none}
+  .pts{background:var(--orange);color:#1b1330;font-weight:900;border-radius:8px;padding:4px 10px;white-space:nowrap;font-size:.9rem}
   select,input{width:100%;background:var(--input);color:var(--text);border:0;border-radius:10px;
     font-size:1rem;padding:13px 14px;font-family:inherit;outline:none;min-height:48px}
   input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.btn:focus-visible{box-shadow:0 0 0 2px var(--orange);outline:none}
@@ -40,7 +41,7 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:10px;padding:10px 14px;
     font-size:1rem;font-weight:800;font-family:inherit;cursor:pointer;background:var(--input);color:var(--text);
     border:1px solid #4b5563;text-decoration:none}
-  .btn:active,.btn.on{background:var(--orange);border-color:var(--orange)}
+  .btn:active,.btn.on{background:var(--orange);border-color:var(--orange);color:#1b1330}
   .btn.tel{background:var(--green);border-color:var(--green);color:#052e16}
   .btn.big{width:100%;font-size:1.5rem;min-height:60px;background:var(--red);border-color:var(--red);color:#fff;letter-spacing:.04em}
   .note{font-size:.85rem;color:var(--muted);margin-top:10px;line-height:1.4}
@@ -58,7 +59,7 @@
   .e ul{margin:0 0 8px;padding-left:20px}
   .e li{margin:2px 0}
   .e .dir{margin:6px 0 10px;color:var(--text)}
-  .e .dir a{color:var(--text)}
+  .e .dir a{color:var(--text);display:inline-block;padding:12px 0;min-height:44px;box-sizing:border-box}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
   .tag{font-size:.78rem;font-weight:800;border-radius:6px;padding:3px 8px;background:var(--input);color:var(--muted)}
   .tags .tag.p{color:var(--orange)}
@@ -115,7 +116,7 @@
 <div id="vis" hidden style="text-align:center;margin:14px 0 8px;opacity:.85;font-size:.85rem;color:var(--muted)"></div><span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span>
 <script>
 const $=s=>document.querySelector(s);
-const VERSION='1.28';$('#ver').textContent=VERSION;
+const VERSION='1.29';$('#ver').textContent=VERSION;
 async function chk(){try{const m=(await(await fetch('index.html?_='+Date.now(),{cache:'no-store'})).text()).match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}}catch(e){}}
 $('#updb').onclick=async()=>{try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());
@@ -128,8 +129,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const tkn=s=>norm(s).split(/\s+/).filter(Boolean),todas=(t,k)=>k.every(w=>t.includes(w));
 function fzy(L,f,q){if(!window.MiniSearch||!tkn(q).length)return[];const ix=new MiniSearch({fields:['t'],processTerm:s=>norm(s)||null});ix.addAll(L.map((x,i)=>({id:i,t:f(x)})));
-const ok=new Set(ix.search(q,{prefix:true,fuzzy:s=>s.length>=5?0.2:false,combineWith:'AND'}).map(h=>h.id));return L.filter((x,i)=>ok.has(i))}
-function bus(L,f,q){const tk=tkn(q);if(!tk.length)return L;const r=L.filter(x=>todas(norm(f(x)),tk));return r.length?r:fzy(L,f,q)}
+const ok=new Set(ix.search(q,{prefix:true,fuzzy:s=>s.length>=6?0.15:false,combineWith:'AND'}).map(h=>h.id));return L.filter((x,i)=>ok.has(i))}
+/* Sinónimos y raíces: la gente escribe «dentista» o «traumatólogo» y el catálogo dice «Odontología» o «Traumatología». */
+const SIN={dentista:['odont','estomat'],dentistas:['odont','estomat'],dentadura:['odont','estomat'],muelas:['odont','estomat'],dientes:['odont','estomat'],fisioterapia:['fisioterap'],fisio:['fisioterap'],rehabilitacion:['rehabilit','fisioterap'],oculista:['oftalm'],ojos:['oftalm'],vista:['oftalm'],piel:['dermat'],corazon:['cardio'],huesos:['traumat'],embarazo:['obstetric','ginecolog'],oidos:['otorrino'],garganta:['otorrino'],dialisis:['nefrolog'],rinon:['nefrolog'],analitica:['analisis'],sangre:['analisis','hematolog'],radiografia:['radiolog'],radiografias:['radiolog'],rayos:['radiolog'],nutricionista:['nutri'],psicologo:['psicolog'],psicologa:['psicolog'],ambulancias:['ambulancia']};
+const stem=w=>w.replace(/(ologos|ologas|ologo|ologa)$/,'olog').replace(/(iatras|iatra)$/,'iatr');
+const alts=w=>{const a=[w],t=stem(w);if(t!==w)a.push(t);(SIN[w]||[]).forEach(x=>a.push(x));return a};
+const todasA=(t,g)=>g.every(a=>a.some(w=>t.includes(w)));
+function bus(L,f,q){const tk=tkn(q);if(!tk.length)return L;const r=L.filter(x=>todasA(norm(f(x)),tk.map(alts)));return r.length?r:fzy(L,f,q)}
 let D=null,PL=[],P=null,CONC=null;const app=$('#app');
 const PAGE_SEC={};
 function tel(t){return '<a class="btn tel" href="tel:'+esc(t)+'">📞 '+esc(t.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/,'$1 $2 $3 $4'))+'</a>'}
@@ -186,7 +192,9 @@ function entCard(e){
 }
 function buscar(q0){
   const zonas=[...new Set(D.ents.map(e=>e.z))];
-  const esps=[...new Set(D.ents.flatMap(e=>[e.s].concat(e.p||[])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const ek=x=>norm(x).replace(/[\s.]+$/,'');
+  const emap=new Map();D.ents.flatMap(e=>[e.s].concat(e.p||[])).filter(Boolean).forEach(x=>{const k=ek(x),o=emap.get(k);if(!o||(/[áéíóúñ]/i.test(x)&&!/[áéíóúñ]/i.test(o)))emap.set(k,x)});
+  const esps=[...emap.values()].sort((a,b)=>a.localeCompare(b,'es'));
   app.innerHTML=back('Médicos y centros')+provCard()+
    '<section class="card"><label for="q">Buscar</label><input id="q" type="search" inputmode="search" placeholder="Nombre, centro, calle o teléfono" autocomplete="off">'+
    '<div class="row"><div><label for="z" style="margin-top:12px">Zona</label><select id="z"><option value="">Todas</option>'+zonas.map(z=>'<option>'+esc(z)+'</option>').join('')+'</select></div></div>'+
@@ -198,11 +206,12 @@ function buscar(q0){
     const q=$('#q').value,z=$('#z').value,s=$('#s').value;
     const r=bus(D.ents.filter(e=>{
       if(z&&e.z!==z)return false;
-      if(s&&!(e.s===s||(e.p&&e.p.includes(s))))return false;
+      if(s&&!([e.s].concat(e.p||[]).some(x=>x&&ek(x)===ek(s))))return false;
       return true;
     }),e=>e._t||(e._t=norm([e.s,(e.p||[]).join(' '),e.c,e.m.join(' '),e.d,e.t.join(' '),e.z,e.n.join(' ')].join(' '))),q);
+    {const g=tkn(q).map(alts);if(g.length)r.sort((x,y)=>{const sc=e=>todasA(norm([e.s].concat(e.p||[]).join(' ')),g)?0:1;return sc(x)-sc(y)})}
     $('#cnt').textContent=r.length+' resultado'+(r.length===1?'':'s')+' de '+D.ents.length;
-    $('#res').innerHTML=r.slice(0,lim).map(entCard).join('')+(r.length>lim?'<button class="btn" type="button" id="more" style="width:100%">Ver más ('+(r.length-lim)+')</button>':'')+(r.length?'':'<p class="note">Sin resultados. Prueba con menos palabras o consulta el índice de médicos.</p>');
+    $('#res').innerHTML=r.slice(0,lim).map(entCard).join('')+(r.length>lim?'<button class="btn" type="button" id="more" style="width:100%">Ver más ('+(r.length-lim)+')</button>':'')+(r.length?'':'<section class="card"><div class="note"><b>Sin resultados.</b> Prueba con menos palabras o con otro nombre (por ejemplo, la especialidad). Mira también el <a href="#/indice">índice de médicos y materias</a> o llama a Adeslas: <a class="tl" href="tel:900505040">900 50 50 40</a>.</div></section>');
     const m=$('#more');if(m)m.onclick=()=>{lim+=40;run()};
   };
   ['input','change'].forEach(ev=>{$('#q').addEventListener(ev,()=>{lim=40;run()});$('#z').addEventListener(ev,()=>{lim=40;run()});$('#s').addEventListener(ev,()=>{lim=40;run()})});
@@ -234,6 +243,7 @@ function seccion(id,anchor){
   }
   h+='<div class="note" id="sc"></div></section><div id="body">'+s.p.map(p=>'<article class="pg" id="pg-'+p[0]+'"><h4>'+(p[2]?esc(p[2]):'Página '+p[0]+' del PDF')+'</h4>'+p[1]+'</article>').join('')+'</div>';
   app.innerHTML=h;bindBack();
+  app.querySelectorAll('.tw').forEach(t=>{t.tabIndex=0;t.setAttribute('role','region');t.setAttribute('aria-label','Tabla (desplázala de lado para ver todas las columnas)')});
   const arts=[...app.querySelectorAll('article.pg')];
   const blocks=a=>[...a.querySelectorAll('tbody tr,li,p,.col,.flow>div')];
   $('#qs').addEventListener('input',()=>{
